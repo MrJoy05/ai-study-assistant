@@ -69,10 +69,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const existingDocument = await findDocumentByFingerprint({
-      name: file.name,
-      characterCount: text.length
-    });
+    let existingDocument: DocumentRecord | null = null;
+
+    try {
+      existingDocument = await findDocumentByFingerprint({
+        name: file.name,
+        characterCount: text.length
+      });
+    } catch (error) {
+      console.error("Local document duplicate check failed", error);
+    }
 
     if (existingDocument) {
       return NextResponse.json({
@@ -100,8 +106,6 @@ export async function POST(request: Request) {
 
     const accessToken = accessTokenFromRequest(request);
 
-    await addDocument(document, documentChunks);
-
     if (accessToken && isServerNhostConfigured()) {
       try {
         await saveNhostDocument({
@@ -118,6 +122,12 @@ export async function POST(request: Request) {
           console.error("Nhost document save failed, local copy preserved", error);
         }
       }
+    }
+
+    try {
+      await addDocument(document, documentChunks);
+    } catch (error) {
+      console.error("Local document fallback save failed", error);
     }
 
     return NextResponse.json({ document });

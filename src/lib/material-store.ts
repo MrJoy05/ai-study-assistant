@@ -1,12 +1,13 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { dataFilePath } from "@/lib/data-dir";
 import type { SavedMaterial, StudyMode, StudyResult } from "@/types/study";
 
 type MaterialFile = {
   materials: SavedMaterial[];
 };
 
-const materialPath = path.join(process.cwd(), "data", "study-materials.json");
+const materialPath = dataFilePath("study-materials.json");
 const maxMaterials = 200;
 
 function folderForMode(mode: StudyMode) {

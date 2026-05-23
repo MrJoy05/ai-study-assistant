@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { dataFilePath } from "@/lib/data-dir";
 import type { DocumentRecord, StudyChunk } from "@/types/study";
 
 type StoreFile = {
@@ -7,7 +8,7 @@ type StoreFile = {
   chunks: StudyChunk[];
 };
 
-const storePath = path.join(process.cwd(), "data", "vector-store.json");
+const storePath = dataFilePath("vector-store.json");
 
 async function ensureStore() {
   await mkdir(path.dirname(storePath), { recursive: true });

@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { dataFilePath } from "@/lib/data-dir";
 import type { StudyChunk, StudyMode, StudyResult } from "@/types/study";
 
 type CacheEntry = {
@@ -13,7 +14,7 @@ type CacheFile = {
   entries: CacheEntry[];
 };
 
-const cachePath = path.join(process.cwd(), "data", "study-cache.json");
+const cachePath = dataFilePath("study-cache.json");
 const maxCacheEntries = 120;
 
 async function ensureCache() {
