@@ -4,7 +4,8 @@ export type StudyMode =
   | "mindmap"
   | "explain"
   | "simple"
-  | "flashcards";
+  | "flashcards"
+  | "math";
 
 export type DocumentRecord = {
   id: string;
@@ -40,4 +41,12 @@ export type StudyResult = {
     chunkIndex: number;
     preview: string;
   }>;
+};
+
+export type SavedMaterial = StudyResult & {
+  id: string;
+  question: string;
+  documentId?: string;
+  createdAt: string;
+  folder: string;
 };

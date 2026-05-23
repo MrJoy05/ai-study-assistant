@@ -3,7 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI Study Assistant",
-  description: "Asistente de estudio con PDFs, quizzes y flashcards IA."
+  description: "Asistente de estudio con PDFs, quizzes y flashcards IA.",
+  icons: {
+    icon: "/icon.svg"
+  }
 };
 
 export default function RootLayout({

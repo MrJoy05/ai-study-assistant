@@ -243,7 +243,13 @@ function buildSvgMarkup(map: MindMapData) {
   </svg>`;
 }
 
-export function MindMapImage({ map }: { map: MindMapData }) {
+export function MindMapImage({
+  map,
+  compact = false
+}: {
+  map: MindMapData;
+  compact?: boolean;
+}) {
   const gradientId = useId().replace(/:/g, "");
   const shadowId = `${gradientId}-shadow`;
   const bgId = `${gradientId}-bg`;
@@ -326,11 +332,14 @@ export function MindMapImage({ map }: { map: MindMapData }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-md bg-paper">
+      <div
+        className={`overflow-auto rounded-md bg-paper ${
+          compact ? "max-h-[430px]" : "max-h-[680px]"
+        }`}
+      >
         <svg
           aria-label={`Mapa mental de ${normalized.central}`}
-          className="min-w-[980px]"
-          height={height}
+          className={compact ? "min-w-[760px]" : "min-w-[980px]"}
           role="img"
           viewBox={`0 0 ${width} ${height}`}
           width="100%"

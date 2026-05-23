@@ -32,7 +32,7 @@ export async function completeStudyPrompt({
       maxOutputTokens,
       responseMimeType,
       systemInstruction:
-        "Eres un tutor de estudio claro y preciso. Responde en espanol. Usa solo el contexto dado; si falta informacion, dilo brevemente."
+        "Eres un tutor de estudio claro y preciso. Responde en espanol. Usa solo el contexto dado; si falta informacion, dilo brevemente. Entrega respuestas completas, bien estructuradas y sin frases cortadas."
     }
   });
 

@@ -1,12 +1,41 @@
 import { NextResponse } from "next/server";
 import { chunkText } from "@/lib/chunk-text";
+import {
+  accessTokenFromRequest,
+  isNhostAuthExpiredError,
+  isNhostSchemaError,
+  isServerNhostConfigured,
+  listNhostDocuments,
+  saveNhostDocument
+} from "@/lib/nhost-db";
 import { extractPdfText } from "@/lib/pdf";
-import { addDocument, listDocuments } from "@/lib/vector-store";
+import {
+  addDocument,
+  findDocumentByFingerprint,
+  listDocuments
+} from "@/lib/vector-store";
 import type { DocumentRecord, StudyChunk } from "@/types/study";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const accessToken = accessTokenFromRequest(request);
+
+  if (accessToken && isServerNhostConfigured()) {
+    try {
+      const documents = await listNhostDocuments(accessToken);
+      return NextResponse.json({ documents });
+    } catch (error) {
+      if (isNhostSchemaError(error)) {
+        console.warn("Nhost schema is not ready; using local document store.");
+      } else if (isNhostAuthExpiredError(error)) {
+        console.warn("Nhost session expired; using local document store.");
+      } else {
+        console.error("Nhost document list failed, falling back to local store", error);
+      }
+    }
+  }
+
   const documents = await listDocuments();
   return NextResponse.json({ documents });
 }
@@ -40,6 +69,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const existingDocument = await findDocumentByFingerprint({
+      name: file.name,
+      characterCount: text.length
+    });
+
+    if (existingDocument) {
+      return NextResponse.json({
+        document: existingDocument,
+        reused: true
+      });
+    }
+
     const documentId = crypto.randomUUID();
     const document: DocumentRecord = {
       id: documentId,
@@ -57,7 +98,27 @@ export async function POST(request: Request) {
       text: chunk
     }));
 
+    const accessToken = accessTokenFromRequest(request);
+
     await addDocument(document, documentChunks);
+
+    if (accessToken && isServerNhostConfigured()) {
+      try {
+        await saveNhostDocument({
+          accessToken,
+          document,
+          chunks: documentChunks
+        });
+      } catch (error) {
+        if (isNhostSchemaError(error)) {
+          console.warn("Nhost schema is not ready; document kept locally.");
+        } else if (isNhostAuthExpiredError(error)) {
+          console.warn("Nhost session expired; document kept locally.");
+        } else {
+          console.error("Nhost document save failed, local copy preserved", error);
+        }
+      }
+    }
 
     return NextResponse.json({ document });
   } catch (error) {

@@ -15,6 +15,7 @@ Asistente de estudio con Next.js, PDFs y Gemini para estudiantes.
 
 - Next.js App Router
 - Gemini API
+- Nhost Auth + Postgres + Hasura GraphQL
 - Busqueda local por chunks, sin embeddings en el plan gratis
 - Store local en `data/vector-store.json`
 - PDF parsing con `pdf-parse`
@@ -30,6 +31,15 @@ npm run dev
 Abre `http://localhost:3000`.
 
 En `.env`, agrega tu `GEMINI_API_KEY`.
+
+## Nhost
+
+1. Crea un proyecto en Nhost.
+2. Copia `NEXT_PUBLIC_NHOST_SUBDOMAIN` y `NEXT_PUBLIC_NHOST_REGION` en `.env`.
+3. Ejecuta `nhost-schema.sql` en Database -> SQL Editor.
+4. En Hasura, configura permisos para el rol `user` como se indica en el SQL.
+
+Si Nhost no esta configurado, la app usa almacenamiento local como fallback.
 
 ## Como funciona el procesamiento simple
 

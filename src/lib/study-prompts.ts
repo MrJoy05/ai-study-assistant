@@ -12,60 +12,69 @@ export const modeConfigs: Record<StudyMode, ModeConfig> = {
   summary: {
     title: "Resumen inteligente",
     fallbackQuery: "ideas principales definiciones conceptos conclusiones",
-    chunkLimit: 5,
-    chunkChars: 850,
-    maxOutputTokens: 800
+    chunkLimit: 6,
+    chunkChars: 1100,
+    maxOutputTokens: 1300
   },
   quiz: {
     title: "Quiz de repaso",
     fallbackQuery: "conceptos importantes definiciones ejemplos preguntas examen",
-    chunkLimit: 5,
-    chunkChars: 800,
-    maxOutputTokens: 950
+    chunkLimit: 6,
+    chunkChars: 1050,
+    maxOutputTokens: 1400
   },
   mindmap: {
     title: "Mapa mental visual",
     fallbackQuery: "tema central conceptos categorias relaciones ejemplos",
-    chunkLimit: 4,
-    chunkChars: 450,
-    maxOutputTokens: 700
+    chunkLimit: 5,
+    chunkChars: 650,
+    maxOutputTokens: 900
   },
   explain: {
     title: "Explicacion guiada",
     fallbackQuery: "tema definicion funcionamiento ejemplo importancia",
-    chunkLimit: 4,
-    chunkChars: 850,
-    maxOutputTokens: 850
+    chunkLimit: 6,
+    chunkChars: 1200,
+    maxOutputTokens: 1500
   },
   simple: {
     title: "Explicame simple",
     fallbackQuery: "concepto principal definicion ejemplo simple",
-    chunkLimit: 3,
-    chunkChars: 650,
-    maxOutputTokens: 550
+    chunkLimit: 5,
+    chunkChars: 900,
+    maxOutputTokens: 1050
   },
   flashcards: {
     title: "Flashcards IA",
     fallbackQuery: "conceptos clave definiciones datos importantes",
-    chunkLimit: 5,
-    chunkChars: 750,
-    maxOutputTokens: 900
+    chunkLimit: 6,
+    chunkChars: 1000,
+    maxOutputTokens: 1400
+  },
+  math: {
+    title: "Modo matematicas",
+    fallbackQuery: "formulas ejercicios procedimiento pasos resultado",
+    chunkLimit: 6,
+    chunkChars: 1050,
+    maxOutputTokens: 1400
   }
 };
 
 const taskInstructions: Record<StudyMode, string> = {
   summary:
-    "Devuelve Markdown con: Idea central, 5 puntos clave, detalles que no debo olvidar y mini plan de repaso.",
+    "Devuelve Markdown completo pero compacto con: 1) Idea central, 2) Resumen en 2-3 parrafos, 3) 7-10 puntos clave, 4) Datos o detalles que no debo olvidar, 5) Mini plan de repaso. Si el documento es una cotizacion, contrato o guia no academica, resume objetivo, alcance, costos/responsabilidades y puntos criticos.",
   quiz:
-    "Devuelve 6 preguntas: 4 opcion multiple y 2 respuesta corta. Incluye respuesta y explicacion breve.",
+    "Devuelve 10 preguntas en Markdown: 6 de opcion multiple, 2 verdadero/falso y 2 de respuesta corta. En cada una incluye respuesta correcta y una explicacion de 1-2 lineas basada en el contexto.",
   mindmap:
-    'Devuelve SOLO JSON valido. Forma exacta: {"central":"tema","branches":[{"title":"rama","children":["subtema","subtema"]}]}. Maximo 4 ramas, 3 hijos por rama, textos de 2 a 5 palabras.',
+    'Devuelve SOLO JSON valido. Forma exacta: {"central":"tema","branches":[{"title":"rama","children":["subtema","subtema"]}]}. Usa 4 a 6 ramas cuando haya informacion suficiente, 3 a 4 hijos por rama, textos de 2 a 6 palabras.',
   explain:
-    "Explica como tutor: definicion, como funciona, ejemplo y errores comunes. Se breve.",
+    "Explica como tutor en Markdown. Incluye: 1) Que es o de que trata, 2) Como funciona o como se organiza, 3) Desglose de partes importantes, 4) Ejemplo aplicado al documento, 5) Riesgos, dudas o puntos a revisar, 6) Resumen final en bullets. No dejes frases incompletas.",
   simple:
-    "Explica como si fuera mi primera vez. Usa una analogia cotidiana y 3 bullets de repaso.",
+    "Explica como si fuera mi primera vez, con lenguaje sencillo. Incluye una analogia cotidiana, explicacion paso a paso, ejemplo concreto y 5 bullets de repaso. Mantente claro, no infantil.",
   flashcards:
-    "Devuelve 10 flashcards en Markdown. Formato: **Frente:** pregunta / **Reverso:** respuesta corta."
+    "Devuelve 12 flashcards en Markdown. Formato por tarjeta: **Frente:** pregunta clara / **Reverso:** respuesta util de 1-3 lineas. Cubre definiciones, datos, relaciones, advertencias y detalles importantes.",
+  math:
+    "Resuelve o explica en modo matematicas. Usa pasos numerados, formulas en texto claro, sustitucion de datos si existen, verificacion de unidades, interpretacion del resultado y una respuesta final. Si no hay ejercicio numerico, extrae cantidades, costos, porcentajes o relaciones del documento y explicalas."
 };
 
 export function getSearchText(mode: StudyMode, question: string) {
@@ -107,7 +116,7 @@ Tarea: ${taskInstructions[mode]}
 Tema del estudiante: ${question || "contenido principal del PDF"}
 Contexto:
 ${context}
-Reglas: no inventes, no repitas contexto, se conciso y util para estudiar.
+Reglas: responde en Markdown salvo cuando se pida JSON. Usa solo el contexto. Si falta informacion, dilo claramente. Desarrolla lo suficiente para que sea util; evita relleno. No cortes frases ni termines con oraciones incompletas.
 `.trim();
 }
 

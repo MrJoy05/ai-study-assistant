@@ -50,6 +50,22 @@ export async function addDocument(
   });
 }
 
+export async function findDocumentByFingerprint({
+  name,
+  characterCount
+}: {
+  name: string;
+  characterCount: number;
+}) {
+  const store = await readStore();
+  return (
+    store.documents.find(
+      (document) =>
+        document.name === name && document.characterCount === characterCount
+    ) ?? null
+  );
+}
+
 export async function listDocuments() {
   const store = await readStore();
   return store.documents;
@@ -84,10 +100,19 @@ function scoreChunk(chunk: StudyChunk, queryTokens: string[]) {
 
 export async function searchChunks(query: string, documentId?: string, limit = 7) {
   const store = await readStore();
+  return searchProvidedChunks(store.chunks, query, documentId, limit);
+}
+
+export function searchProvidedChunks(
+  sourceChunks: StudyChunk[],
+  query: string,
+  documentId?: string,
+  limit = 7
+) {
   const queryTokens = tokenize(
     query || "ideas principales conceptos importantes definiciones ejemplos examen"
   );
-  const chunks = store.chunks.filter(
+  const chunks = sourceChunks.filter(
     (chunk) => !documentId || chunk.documentId === documentId
   );
 
