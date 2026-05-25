@@ -6,6 +6,10 @@ import { isNhostConfigured, nhost } from "@/lib/nhost";
 import { InlineLoader } from "@/components/InlineLoader";
 import type { NhostSession } from "@/types/nhost";
 
+const authRedirectUrl =
+  process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL ||
+  "https://ai-study-assistant-ptdev07.vercel.app/";
+
 type AuthPanelProps = {
   onSessionChange: (session: NhostSession | null) => void;
 };
@@ -40,7 +44,6 @@ export function AuthPanel({ onSessionChange }: AuthPanelProps) {
   const [session, setSession] = useState<NhostSession | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -96,7 +99,7 @@ export function AuthPanel({ onSessionChange }: AuthPanelProps) {
         email,
         password,
         options: {
-          displayName: displayName || email
+          redirectTo: authRedirectUrl
         }
       });
       const nextSession = nhost.getUserSession() as NhostSession | null;
@@ -107,6 +110,25 @@ export function AuthPanel({ onSessionChange }: AuthPanelProps) {
           ? "Cuenta creada."
           : "Cuenta creada. Revisa tu correo si Nhost requiere verificacion."
       );
+    } catch (error) {
+      setNotice(messageFromError(error));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function sendPasswordReset() {
+    setNotice("");
+    setIsLoading(true);
+
+    try {
+      await nhost.auth.sendPasswordResetEmail({
+        email,
+        options: {
+          redirectTo: authRedirectUrl
+        }
+      });
+      setNotice("Te enviamos un correo para recuperar tu password.");
     } catch (error) {
       setNotice(messageFromError(error));
     } finally {
@@ -172,12 +194,6 @@ export function AuthPanel({ onSessionChange }: AuthPanelProps) {
       <div className="mt-3 grid gap-2">
         <input
           className="min-h-10 rounded-md border border-white/10 bg-[#080d18] px-3 text-sm text-cyber-text outline-none focus:border-cyber-cyan"
-          onChange={(event) => setDisplayName(event.target.value)}
-          placeholder="Nombre"
-          value={displayName}
-        />
-        <input
-          className="min-h-10 rounded-md border border-white/10 bg-[#080d18] px-3 text-sm text-cyber-text outline-none focus:border-cyber-cyan"
           onChange={(event) => setEmail(event.target.value)}
           placeholder="correo@ejemplo.com"
           type="email"
@@ -211,6 +227,14 @@ export function AuthPanel({ onSessionChange }: AuthPanelProps) {
           {isLoading ? <InlineLoader label="Creando" /> : "Crear"}
         </button>
       </div>
+      <button
+        className="mt-3 text-left text-xs font-bold text-cyber-muted transition hover:text-cyber-cyan disabled:opacity-60"
+        disabled={isLoading || !email}
+        onClick={sendPasswordReset}
+        type="button"
+      >
+        Olvide mi password
+      </button>
       {notice ? <p className="mt-3 text-sm leading-6 text-cyber-pink">{notice}</p> : null}
     </div>
   );
